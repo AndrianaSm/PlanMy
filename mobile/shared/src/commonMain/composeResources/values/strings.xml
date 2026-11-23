@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="app_name">PlanMy</string>
+    <string name="tagline">Made for moments that matter</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_plan_event">Plan your event</string>
+    <string name="action_plan_new_event">Plan a new event</string>
+    <string name="action_explore_services">Explore services</string>
+    <string name="loading">Loading…</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_events">My Events</string>
+    <string name="tab_messages">Messages</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Formatting -->
+    <string name="price_on_request">Price on request</string>
+    <string name="price_per_unit">%1$s / %2$s</string>
+    <string name="rating_reviews">(%1$d)</string>
+    <string name="date_short">%1$s %2$d</string>
+    <string name="date_medium">%1$s, %2$d</string>
+    <string name="date_with_weekday">%1$s, %2$s</string>
+    <string name="date_divider">%1$s, %2$s %3$d</string>
+    <string name="date_today">Today</string>
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
+    <string name="status_planning">Planning in progress</string>
+    <string name="status_confirmed">Confirmed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string-array name="months_short">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
+    <string-array name="months_long">
+        <item>January</item><item>February</item><item>March</item><item>April</item><item>May</item><item>June</item>
+        <item>July</item><item>August</item><item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="weekdays_long">
+        <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item>
+    </string-array>
+    <plurals name="guests">
+        <item quantity="one">%1$d guest</item>
+        <item quantity="other">%1$d guests</item>
+    </plurals>
+
+    <!-- Auth -->
+    <string name="auth_title_login">Welcome back</string>
+    <string name="auth_title_signup">Create your account</string>
+    <string name="auth_subtitle_login">Pick up planning right where you left off.</string>
+    <string name="auth_subtitle_signup">Good people. Great gatherings. No guesswork.</string>
+    <string name="auth_field_name">Name</string>
+    <string name="auth_hint_name">Your name</string>
+    <string name="auth_field_email">Email</string>
+    <string name="auth_hint_email">you@email.com</string>
+    <string name="auth_field_password">Password</string>
+    <string name="auth_hint_password">Password</string>
+    <string name="auth_field_password_confirmation">Confirm password</string>
+    <string name="auth_hint_password_confirmation">Repeat your password</string>
+    <string name="auth_submit_login">Log in</string>
+    <string name="auth_submit_signup">Let’s plan your event</string>
+    <string name="auth_switch_to_signup">New here? Create an account</string>
+    <string name="auth_switch_to_login">Already have an account? Log in</string>
+
+    <!-- Plan event -->
+    <string name="plan_title">Plan your event</string>
+    <string name="plan_title_edit">Edit event</string>
+    <string name="plan_hero_title">Let’s make it a celebration</string>
+    <string name="plan_hero_body">Pick a date, the people and a budget. We’ll bring the pieces together.</string>
+    <string name="plan_field_event_type">Event type</string>
+    <string name="plan_field_date_time">Date &amp; time</string>
+    <string name="plan_hint_date">Choose a date</string>
+    <string name="plan_field_location">Location</string>
+    <string name="plan_hint_location">Where is it happening?</string>
+    <string name="plan_field_guests">Guests</string>
+    <string name="plan_hint_guests">How many guests?</string>
+    <string name="plan_guests_suffix">guests</string>
+    <string name="plan_field_budget">Budget</string>
+    <string name="plan_hint_budget">Total budget</string>
+    <string name="plan_field_name">Event name</string>
+    <string name="plan_hint_name">Enter your event name…</string>
+    <string name="plan_helper">We’ll find providers that fit your plan.</string>
+    <string name="plan_find_providers">Find providers</string>
+    <string name="plan_save">Save changes</string>
+    <string name="plan_delete">Delete event</string>
+    <string name="plan_picker_next">Next</string>
+    <string name="plan_picker_done">Done</string>
+    <string name="plan_start_time">Start time</string>
+    <string name="plan_delete_title">Delete %1$s?</string>
+    <string name="plan_delete_body">Events with booked services can’t be deleted.</string>
+    <string name="plan_delete_confirm">Delete</string>
+    <string name="plan_delete_keep">Keep it</string>
+
+    <!-- Explore -->
+    <string name="explore_title">Add services</string>
+    <string name="explore_curated_for">Curated for %1$s</string>
+    <string name="explore_search_hint">Find a service or provider</string>
+    <string name="explore_category_all">All services</string>
+    <string name="explore_recommended">Recommended providers</string>
+    <plurals name="explore_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <string name="explore_empty_title">No providers yet</string>
+    <string name="explore_empty_body">We couldn’t load providers right now. Check back in a moment.</string>
+    <string name="explore_no_matches_title">No matches</string>
+    <string name="explore_no_matches_body">Try another service type or search term.</string>
+    <string name="explore_plan_title">Planning something?</string>
+    <string name="explore_plan_body">Tell us about your event and we’ll tailor these picks.</string>
+
+    <!-- Provider details -->
+    <string name="provider_location_unknown">Location on request</string>
+    <plurals name="provider_up_to_guests">
+        <item quantity="one">Up to %1$d guest</item>
+        <item quantity="other">Up to %1$d guests</item>
+    </plurals>
+    <plurals name="provider_fits_guests">
+        <item quantity="one">Fits %1$d guest</item>
+        <item quantity="other">Fits %1$d guests</item>
+    </plurals>
+    <string name="provider_about_venue">About this venue</string>
+    <string name="provider_about">About this provider</string>
+    <string name="provider_create_event_first">Create an event first so we know what you’re booking for.</string>
+    <string name="provider_booking_for">Booking for</string>
+    <string name="provider_choose_event">Choose an event</string>
+    <string name="provider_booking_kind">%1$s booking</string>
+    <string name="provider_booking_kind_changeable">%1$s booking · tap to change</string>
+    <string name="provider_contact">Contact</string>
+    <string name="provider_view_booking">View booking</string>
+    <string name="provider_add_service">Add Service</string>
+    <string name="provider_confirm_title">Book %1$s?</string>
+    <string name="provider_confirm_action">Confirm booking</string>
+    <string name="provider_booking_success">Booked! %1$s is confirmed for %2$s.</string>
+    <string name="provider_no_conversation">Add this service to your event to start a conversation.</string>
+
+    <!-- Events -->
+    <string name="events_title">My events</string>
+    <string name="events_empty_title">No events yet</string>
+    <string name="events_empty_body">Plan your first event and we’ll help you find the right people for it.</string>
+    <string name="events_no_services">No services yet</string>
+    <plurals name="events_services_booked">
+        <item quantity="one">%1$d service booked</item>
+        <item quantity="other">%1$d services booked</item>
+    </plurals>
+    <string name="event_edit_details">Edit details</string>
+    <string name="event_services_for">Services for %1$s</string>
+    <plurals name="event_services">
+        <item quantity="one">%1$d service</item>
+        <item quantity="other">%1$d services</item>
+    </plurals>
+    <string name="event_add_more_services">Add more services</string>
+    <plurals name="event_confirmed_services">
+        <item quantity="one">%1$d confirmed service</item>
+        <item quantity="other">%1$d confirmed services</item>
+    </plurals>
+    <string name="event_total_booked">Total booked</string>
+    <string name="event_services_booked">Services booked</string>
+    <string name="event_budget">Budget</string>
+    <string name="event_booked_of">booked of %1$s</string>
+    <string name="event_budget_left">left to make it yours</string>
+    <string name="event_over_budget">over budget</string>
+
+    <!-- Messages -->
+    <string name="messages_title">Messages</string>
+    <string name="messages_empty_title">No conversations yet</string>
+    <string name="messages_empty_body">When you book a service, your chat with the provider shows up here.</string>
+    <string name="messages_for_event">For %1$s</string>
+    <string name="messages_none">No messages with %1$s yet.</string>
+    <string name="messages_your_booking">YOUR BOOKING</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <plurals name="profile_stat_upcoming">
+        <item quantity="one">Upcoming event</item>
+        <item quantity="other">Upcoming events</item>
+    </plurals>
+    <plurals name="profile_stat_bookings">
+        <item quantity="one">Booking</item>
+        <item quantity="other">Bookings</item>
+    </plurals>
+    <string name="profile_next_event">Next on your calendar</string>
+    <string name="profile_all_events">All events</string>
+    <string name="profile_menu_events">My events</string>
+    <string name="profile_menu_upcoming">%1$d upcoming</string>
+    <string name="profile_menu_bookings">Bookings</string>
+    <string name="profile_menu_confirmed">%1$d confirmed</string>
+    <string name="profile_menu_logout">Log out</string>
+</resources>

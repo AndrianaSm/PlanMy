@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground (API 26+): the supplied PlanMy Puzzle Celebration art (an opaque
+  raster on warm cream), inset 16% per side so the puzzle pieces stay inside the circular
+  safe zone. The inset margin shows @color/ic_launcher_background, matching the art's edge.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground_art"
+    android:inset="16%" />

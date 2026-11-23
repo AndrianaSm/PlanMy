@@ -50,7 +50,7 @@ export default class EventsController {
       budget: String(payload.budget),
     })
 
-    return response.status(201).json(EventTransformer.transform(event))
+    return response.status(201).json(new EventTransformer(event).toObject())
   }
 
   /**
@@ -82,7 +82,7 @@ export default class EventsController {
 
     return response.json(
       events.map((event) => ({
-        ...EventTransformer.transform(event),
+        ...new EventTransformer(event).toObject(),
         bookedServicesCount: Number(event.$extras.bookings_count ?? 0),
       }))
     )
@@ -112,9 +112,9 @@ export default class EventsController {
     }
 
     return response.json({
-      ...EventTransformer.transform(event),
+      ...new EventTransformer(event).toObject(),
       bookings: event.bookings.map((booking) =>
-        BookingTransformer.transform(booking)
+        new BookingTransformer(booking).toObject()
       ),
     })
   }
@@ -178,7 +178,7 @@ export default class EventsController {
 
       await event.save()
 
-      return response.json(EventTransformer.transform(event))
+      return response.json(new EventTransformer(event).toObject())
     }
 
     const event = await Event.query()
@@ -201,7 +201,7 @@ export default class EventsController {
 
     await event.save()
 
-    return response.json(EventTransformer.transform(event))
+    return response.json(new EventTransformer(event).toObject())
   }
 
   /**
