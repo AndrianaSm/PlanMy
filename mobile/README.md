@@ -1,31 +1,127 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# PlanMy — Mobile
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+PlanMy is an event-planning app. Users create events (date, location, guests, budget), browse service providers, book them for an event and keep track of bookings and conversations.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+The app is a **Kotlin Multiplatform** project with a shared **Compose Multiplatform** UI for Android and iOS. It talks to the AdonisJS backend in [`../backend/adonis/planmy-api`](../backend/adonis/planmy-api).
 
-### Running the apps
+## Tech stack
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+| Area | Library |
+| --- | --- |
+| UI | Compose Multiplatform, Material 3 |
+| Networking | Ktor client + kotlinx.serialization |
+| Dependency injection | Koin |
+| Images | Coil 3 |
+| Dates | kotlinx-datetime |
+| Tests | kotlin.test, ktor-client-mock, kotlinx-coroutines-test |
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+## Project structure
 
-### Running tests
+```
+mobile/
+├── androidApp/          Android entry point (MainActivity, launcher icon, theme)
+├── iosApp/              iOS entry point (Xcode project, app icon)
+└── shared/
+    └── src/
+        ├── commonMain/  Shared code and resources (almost everything lives here)
+        ├── androidMain/ Android-specific actuals (HTTP engine, token storage, base URL)
+        ├── iosMain/     iOS-specific actuals
+        └── commonTest/  Shared tests
+```
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+### Architecture
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+The shared code follows **Clean Architecture** with **MVI** in the presentation layer:
 
----
+```
+com.example.planmy/
+├── core/mvi/       Small MVI helpers (setState, setEffect)
+├── data/           Implementation details
+│   ├── network/    PlanMyApi (Ktor), DTOs, mappers, error parsing, redacted logging
+│   ├── local/      Token storage / session
+│   └── repository/ Repository implementations (single source of truth, exposed as StateFlows)
+├── domain/         Pure Kotlin, no framework code
+│   ├── model/      Domain models and business rules
+│   ├── repository/ Repository interfaces
+│   ├── session/    PlanningSession (the event currently being planned)
+│   └── usecase/    One use case per action
+├── presentation/   One folder per feature
+│   ├── common/     Theme, shared composables, formatting, UiText
+│   ├── app/        Root navigation, splash screen
+│   ├── auth/  plan/  explore/  provider/  events/  messages/  profile/
+└── di/AppModule.kt Koin modules wiring all layers together
+```
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Dependencies point inwards: `presentation → domain ← data`. The presentation layer never imports `data`; only `di/AppModule.kt` knows about every layer.
+
+Each feature folder contains:
+
+- `XContract.kt` — `XState`, `XEvent` (user actions) and `XEffect` (one-off actions like navigation or messages)
+- `XViewModel.kt` — exposes `state: StateFlow<XState>`, handles `onEvent(XEvent)` and emits effects
+- `XScreen.kt` — the screen composable with a preview
+- `composables/` — the screen's smaller composables, each with a `@Preview`
+
+All user-facing text lives in `shared/src/commonMain/composeResources/values/strings.xml`.
+
+## Getting started
+
+### Requirements
+
+- Android Studio (with the Kotlin Multiplatform plugin) and an Android emulator
+- Xcode, for the iOS app (macOS only)
+- Node.js, to run the backend
+
+### 1. Start the backend
+
+```bash
+cd ../backend/adonis/planmy-api
+npm install      # first time only
+npm run dev
+```
+
+Wait for `Server address: http://localhost:3333`. The backend needs its own `.env` file; ask the backend team for the values and never commit it.
+
+### 2. Run the Android app
+
+Start the emulator first, then forward the backend port to it:
+
+```bash
+adb reverse tcp:3333 tcp:3333
+```
+
+You need to run this again every time the emulator restarts. Then run the `androidApp` configuration from Android Studio, or:
+
+```bash
+./gradlew :androidApp:installDebug
+```
+
+### 3. Run the iOS app
+
+Open [`iosApp`](./iosApp) in Xcode and run it on a simulator. The simulator shares the Mac's network, so no port forwarding is needed.
+
+### Backend URL
+
+Both platforms use `http://127.0.0.1:3333`, set in `apiBaseUrl` (`shared/src/androidMain/.../PlatformConfig.android.kt` and `shared/src/iosMain/.../PlatformConfig.ios.kt`). On the Android emulator without `adb reverse`, use `http://10.0.2.2:3333` instead.
+
+## Tests
+
+```bash
+./gradlew :shared:testAndroidHostTest      # Android host (JVM)
+./gradlew :shared:iosSimulatorArm64Test    # iOS simulator
+```
+
+The tests cover the API contract (DTO decoding against real backend responses), the API client, the domain use cases and the booking view model.
+
+## MVP scope
+
+The app only includes what the backend supports today:
+
+- Sign up, log in, log out, profile
+- Create, edit and delete events
+- Browse and filter providers, view provider details
+- Book a provider for an event (with a confirmation step; no payments)
+- View conversations
+
+## Debugging
+
+In debug builds, every API call is logged under the tag `PlanMyApi`. Passwords and tokens are redacted from these logs.
