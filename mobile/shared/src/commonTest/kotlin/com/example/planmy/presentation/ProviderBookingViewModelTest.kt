@@ -37,12 +37,14 @@ import kotlin.test.assertTrue
 
 private class FakeProviderRepository(list: List<Provider>) : ProviderRepository {
     override val providers = MutableStateFlow(list)
+    override val isLoading = MutableStateFlow(false)
     override suspend fun refresh() = Unit
     override suspend fun provider(id: Long) = providers.value.first { it.id == id }
 }
 
 private class FakeConversationRepository : ConversationRepository {
     override val conversations = MutableStateFlow<List<Conversation>>(emptyList())
+    override val isLoading = MutableStateFlow(false)
     override suspend fun refresh() = Unit
     override fun clear() = Unit
 }

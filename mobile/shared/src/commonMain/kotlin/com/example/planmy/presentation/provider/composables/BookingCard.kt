@@ -61,7 +61,8 @@ fun BookingCard(
                     if (provider.price == null) stringResource(Res.string.price_on_request) else stringResource(Res.string.provider_add_service),
                     { onEvent(ProviderDetailsEvent.AddService) },
                     Modifier.weight(1f),
-                    enabled = provider.price != null && event != null && !state.isBooking,
+                    enabled = provider.price != null && event != null,
+                    loading = state.isBooking,
                 )
             }
         }

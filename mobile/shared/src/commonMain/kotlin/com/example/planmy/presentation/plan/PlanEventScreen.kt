@@ -77,10 +77,22 @@ private fun PlanEventContent(
                 { onEvent(PlanEventEvent.Submit) },
                 enabled = state.canSubmit,
                 trailingIcon = Res.drawable.ic_sparkles,
+                loading = state.isSaving,
             )
         } else {
-            PmButton(stringResource(Res.string.plan_save), { onEvent(PlanEventEvent.Submit) }, enabled = state.canSubmit)
-            PmButton(stringResource(Res.string.plan_delete), { confirmDelete = true }, kind = ButtonKind.Soft, enabled = !state.isSaving)
+            PmButton(
+                stringResource(Res.string.plan_save),
+                { onEvent(PlanEventEvent.Submit) },
+                enabled = state.canSubmit,
+                loading = state.isSaving && !state.isDeleting,
+            )
+            PmButton(
+                stringResource(Res.string.plan_delete),
+                { confirmDelete = true },
+                kind = ButtonKind.Soft,
+                enabled = !state.isSaving,
+                loading = state.isDeleting,
+            )
         }
     }
 

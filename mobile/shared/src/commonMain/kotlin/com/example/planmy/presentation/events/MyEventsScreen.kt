@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.planmy.presentation.common.composables.ButtonKind
 import com.example.planmy.presentation.common.composables.EmptyState
+import com.example.planmy.presentation.common.composables.LoadingList
 import com.example.planmy.presentation.common.composables.PmButton
 import com.example.planmy.presentation.common.composables.ScreenHeader
 import com.example.planmy.presentation.common.preview.PreviewData
@@ -41,7 +42,8 @@ private fun MyEventsContent(state: MyEventsState, onEvent: (Long) -> Unit, onPla
             topBar()
             ScreenHeader(stringResource(Res.string.events_title))
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (state.events.isEmpty()) EmptyState(stringResource(Res.string.events_empty_title), stringResource(Res.string.events_empty_body))
+                if (state.isLoading) LoadingList(count = 2, photoHeight = 120.dp, lines = 2)
+                else if (state.events.isEmpty()) EmptyState(stringResource(Res.string.events_empty_title), stringResource(Res.string.events_empty_body))
                 state.events.forEach { event -> EventCard(event) { onEvent(event.id) } }
             }
         }
@@ -58,3 +60,7 @@ private fun MyEventsContent(state: MyEventsState, onEvent: (Long) -> Unit, onPla
 @Preview
 @Composable
 private fun MyEventsContentPreview() = PlanMyTheme { MyEventsContent(MyEventsState(listOf(PreviewData.event, PreviewData.emptyEvent)), {}, {}, {}) }
+
+@Preview
+@Composable
+private fun MyEventsLoadingPreview() = PlanMyTheme { MyEventsContent(MyEventsState(isLoading = true), {}, {}, {}) }

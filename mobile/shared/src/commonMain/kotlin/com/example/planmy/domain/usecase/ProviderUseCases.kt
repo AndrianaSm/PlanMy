@@ -3,13 +3,19 @@ package com.example.planmy.domain.usecase
 import com.example.planmy.domain.model.Event
 import com.example.planmy.domain.model.Provider
 import com.example.planmy.domain.model.ServiceCategory
+import com.example.planmy.domain.model.bookingTotal
 import com.example.planmy.domain.model.localDate
 import com.example.planmy.domain.repository.EventRepository
 import com.example.planmy.domain.repository.ProviderRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 class ObserveProvidersUseCase(private val providers: ProviderRepository) {
     operator fun invoke(): StateFlow<List<Provider>> = providers.providers
+}
+
+class ObserveProvidersLoadingUseCase(private val providers: ProviderRepository) {
+    operator fun invoke(): Flow<Boolean> = providers.isLoading
 }
 
 class RefreshProvidersUseCase(private val providers: ProviderRepository) {
@@ -44,7 +50,7 @@ class FilterProvidersUseCase {
 /** Books [provider] at its listed price for the day of [event]. */
 class BookServiceUseCase(private val events: EventRepository) {
     suspend operator fun invoke(event: Event, provider: Provider) {
-        val price = requireNotNull(provider.price) { "${provider.name} only gives prices on request." }
+        val price = requireNotNull(provider.bookingTotal(event.guests)) { "${provider.name} only gives prices on request." }
         events.bookService(event.id, provider.id, price, event.localDate())
     }
 }

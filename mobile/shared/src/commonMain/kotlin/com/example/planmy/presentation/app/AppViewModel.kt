@@ -14,6 +14,7 @@ import com.example.planmy.presentation.common.userMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,14 +35,23 @@ class AppViewModel(
     private val clearUserData: ClearUserDataUseCase,
 ) : ViewModel() {
     private val isRefreshing = MutableStateFlow(false)
+    private val holdSplash = MutableStateFlow(true)
     private val _effects = Channel<AppEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
-    val state: StateFlow<AppState> = combine(observeSignedIn(), observeCurrentUser(), isRefreshing) { signedIn, user, refreshing ->
-        AppState(signedIn, user, refreshing)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, AppState(isSignedIn = observeSignedIn().value, isRefreshing = observeSignedIn().value))
+    val state: StateFlow<AppState> = combine(observeSignedIn(), observeCurrentUser(), isRefreshing, holdSplash) { signedIn, user, refreshing, hold ->
+        AppState(signedIn, user, refreshing, hold)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        AppState(isSignedIn = observeSignedIn().value, isRefreshing = observeSignedIn().value, holdSplash = true),
+    )
 
     init {
+        viewModelScope.launch {
+            delay(MIN_SPLASH_MS)
+            holdSplash.value = false
+        }
         viewModelScope.launch {
             observeSignedIn().collectLatest { signedIn ->
                 if (signedIn) refreshAll() else clearUserData()
@@ -71,3 +81,6 @@ class AppViewModel(
         }
     }
 }
+
+/** The splash stays at least this long on app start, then crossfades into the app. */
+private const val MIN_SPLASH_MS = 1_200L

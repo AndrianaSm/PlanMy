@@ -27,6 +27,7 @@ import kotlin.test.assertFailsWith
 
 internal class FakeEventRepository(initial: List<Event> = emptyList()) : EventRepository {
     override val events = MutableStateFlow(initial)
+    override val isLoading = MutableStateFlow(false)
     val booked = mutableListOf<Triple<Long, Long, Double>>()
     var bookedDate: LocalDate? = null
 
@@ -100,6 +101,14 @@ class DomainUseCaseTest {
         assertEquals(Triple(5L, 1L, 1800.0), repo.booked.single())
         assertEquals(LocalDate(2026, 11, 5), repo.bookedDate)
         assertFailsWith<IllegalArgumentException> { book(event(5, "2026-11-05"), provider(2, "VENUE", price = null)) }
+    }
+
+    @Test
+    fun bookServiceMultipliesPerGuestPricesByTheGuestCount() = runTest {
+        val repo = FakeEventRepository()
+        val catering = provider(2, "CATERING", price = 30.0).copy(priceUnit = "PER_GUEST")
+        BookServiceUseCase(repo)(event(5, "2026-11-05"), catering) // 40 guests
+        assertEquals(Triple(5L, 2L, 1200.0), repo.booked.single())
     }
 
     @Test

@@ -31,15 +31,15 @@ fun EventDetailResponse.toDomain() = Event(
 
 fun EventBookingResponse.toDomain(eventId: Long) = Booking(
     id = id, eventId = eventId, providerId = providerId, providerName = providerName, category = category,
-    imageUrl = imageUrl, serviceDate = serviceDate, price = price, paidAmount = paidAmount ?: 0.0, status = status,
+    imageUrl = ProviderImages.resolve(imageUrl, category, providerId), serviceDate = serviceDate, price = price, paidAmount = paidAmount ?: 0.0, status = status,
 )
 
 fun ProviderResponse.toDomain() = Provider(
-    id = id, name = name, category = category, location = location, description = description, imageUrl = imageUrl,
+    id = id, name = name, category = category, location = location, description = description, imageUrl = ProviderImages.resolve(imageUrl, category, id),
     price = price, priceUnit = priceUnit, rating = rating, reviewCount = reviewCount, maxGuests = maxGuests,
 )
 
 fun ConversationResponse.toDomain() = Conversation(
     id = id, eventId = eventId, eventName = eventName, providerId = providerId, providerName = providerName,
-    providerImageUrl = providerImageUrl, lastMessage = lastMessage, lastMessageAt = lastMessageAt,
+    providerImageUrl = ProviderImages.resolve(providerImageUrl, category = null, providerId = providerId), lastMessage = lastMessage, lastMessageAt = lastMessageAt,
 )

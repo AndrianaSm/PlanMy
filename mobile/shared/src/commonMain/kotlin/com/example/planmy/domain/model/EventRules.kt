@@ -24,6 +24,13 @@ fun Event.hasBooked(providerId: Long): Boolean = bookings.any { it.providerId ==
 
 fun Provider.fits(guests: Int): Boolean = maxGuests == null || maxGuests >= guests
 
+/**
+ * What booking this provider costs for an event of [guests] people: per-guest prices are multiplied
+ * by the guest count, other units (per event, per hour) are booked at the listed price.
+ * Null when the provider only gives prices on request.
+ */
+fun Provider.bookingTotal(guests: Int): Double? = price?.let { if (priceUnit.equals("PER_GUEST", ignoreCase = true)) it * guests else it }
+
 /** The event the user is most likely planning: the next upcoming one, else the first. */
 fun List<Event>.nextUpcoming(): Event? =
     filter { it.isUpcoming() }.minByOrNull { it.localDate()!! } ?: firstOrNull()

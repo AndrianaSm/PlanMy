@@ -11,6 +11,8 @@ data class ExploreState(
     val allProvidersCount: Int = 0,
     val providers: List<Provider> = emptyList(),
     val activeEvent: Event? = null,
+    /** The provider catalogue is still loading. */
+    val isLoading: Boolean = false,
 )
 
 sealed interface ExploreEvent {

@@ -1,5 +1,16 @@
 package com.example.planmy.presentation.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -27,6 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.planmy.presentation.app.composables.SplashScreen
 import com.example.planmy.presentation.auth.AuthScreen
@@ -34,6 +50,7 @@ import com.example.planmy.presentation.common.UiText
 import com.example.planmy.presentation.common.resolve
 import com.example.planmy.presentation.common.composables.BottomNavigation
 import com.example.planmy.presentation.common.composables.BrandTopBar
+import com.example.planmy.presentation.common.composables.dismissKeyboardOnTap
 import com.example.planmy.presentation.common.composables.Tab
 import com.example.planmy.presentation.common.theme.PlanMyColors
 import com.example.planmy.presentation.common.theme.PlanMyType
@@ -47,6 +64,9 @@ import com.example.planmy.presentation.provider.ProviderDetailsScreen
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+
+/** Which top-level screen is showing; crossfaded when it changes. */
+private enum class AppMode { Auth, Splash, Main }
 
 private sealed interface Route {
     data class Root(val tab: Tab) : Route
@@ -84,84 +104,104 @@ fun AppContent() {
     BackHandler(enabled = state.isSignedIn && (stack.size > 1 || stack.first() != Route.Root(Tab.Home))) { pop() }
 
     Box(Modifier.fillMaxSize().background(PlanMyColors.Cream)) {
-        when {
-            !state.isSignedIn -> AuthScreen(koinViewModel(), showMessage)
-            state.showSplash -> SplashScreen()
-            else -> {
-                val route = stack.last()
-                val tab = (stack.first() as Route.Root).tab
-                val brandBar: @Composable () -> Unit = { BrandTopBar(state.user?.initials) { go(Tab.Profile) } }
-                Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                    Box(Modifier.weight(1f).imePadding()) {
-                        when (route) {
-                            is Route.Root -> when (route.tab) {
-                                Tab.Home -> PlanEventScreen(
-                                    viewModel = koinViewModel(key = "plan-new") { parametersOf(null) },
-                                    onCreated = { go(Tab.Explore) },
-                                    onSaved = {},
-                                    onDeleted = {},
-                                    onMessage = showMessage,
-                                    onBack = null,
-                                    topBar = brandBar,
-                                )
-                                Tab.Explore -> ExploreScreen(
-                                    viewModel = koinViewModel(),
-                                    onProvider = { push(Route.ProviderDetails(it)) },
-                                    onPlanEvent = { go(Tab.Home) },
-                                    topBar = brandBar,
-                                )
-                                Tab.Events -> MyEventsScreen(
-                                    viewModel = koinViewModel(),
-                                    onEvent = { push(Route.EventDetails(it)) },
-                                    onPlanEvent = { go(Tab.Home) },
-                                    topBar = brandBar,
-                                )
-                                Tab.Messages -> MessagesScreen(
-                                    viewModel = koinViewModel(),
-                                    initialConversationId = messagesConversationId,
-                                    onExplore = { go(Tab.Explore) },
-                                    topBar = brandBar,
-                                )
-                                Tab.Profile -> ProfileScreen(
-                                    viewModel = koinViewModel(),
-                                    onEvents = { go(Tab.Events) },
-                                    onEvent = { push(Route.EventDetails(it)) },
-                                    onPlanEvent = { go(Tab.Home) },
-                                    topBar = { BrandTopBar(initials = null) {} },
-                                )
+        val mode = when {
+            !state.isSignedIn -> AppMode.Auth
+            state.showSplash -> AppMode.Splash
+            else -> AppMode.Main
+        }
+        Crossfade(targetState = mode, animationSpec = tween(400), label = "app-mode") { current ->
+            when (current) {
+                AppMode.Auth -> AuthScreen(koinViewModel(), showMessage)
+                AppMode.Splash -> SplashScreen()
+                AppMode.Main -> {
+                    val tab = (stack.first() as Route.Root).tab
+                    val brandBar: @Composable () -> Unit = { BrandTopBar(state.user?.initials) { go(Tab.Profile) } }
+                    val density = LocalDensity.current
+                    var tabBarHeight by remember { mutableStateOf(0.dp) }
+                    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                        AnimatedContent(
+                            targetState = stack,
+                            // The tab bar below already covers the bottom of the keyboard area, so only the rest is padded.
+                            modifier = Modifier.weight(1f).consumeWindowInsets(PaddingValues(bottom = tabBarHeight)).imePadding(),
+                            transitionSpec = { screenTransition() },
+                            contentKey = { it.last() },
+                            label = "screen",
+                        ) { shown ->
+                            Box(Modifier.fillMaxSize().background(PlanMyColors.Cream).dismissKeyboardOnTap()) {
+                                when (val route = shown.last()) {
+                                    is Route.Root -> when (route.tab) {
+                                        Tab.Home -> PlanEventScreen(
+                                            viewModel = koinViewModel(key = "plan-new") { parametersOf(null) },
+                                            onCreated = { go(Tab.Explore) },
+                                            onSaved = {},
+                                            onDeleted = {},
+                                            onMessage = showMessage,
+                                            onBack = null,
+                                            topBar = brandBar,
+                                        )
+                                        Tab.Explore -> ExploreScreen(
+                                            viewModel = koinViewModel(),
+                                            onProvider = { push(Route.ProviderDetails(it)) },
+                                            onPlanEvent = { go(Tab.Home) },
+                                            topBar = brandBar,
+                                        )
+                                        Tab.Events -> MyEventsScreen(
+                                            viewModel = koinViewModel(),
+                                            onEvent = { push(Route.EventDetails(it)) },
+                                            onPlanEvent = { go(Tab.Home) },
+                                            topBar = brandBar,
+                                        )
+                                        Tab.Messages -> MessagesScreen(
+                                            viewModel = koinViewModel(),
+                                            initialConversationId = messagesConversationId,
+                                            onExplore = { go(Tab.Explore) },
+                                            topBar = brandBar,
+                                        )
+                                        Tab.Profile -> ProfileScreen(
+                                            viewModel = koinViewModel(),
+                                            onEvents = { go(Tab.Events) },
+                                            onEvent = { push(Route.EventDetails(it)) },
+                                            onPlanEvent = { go(Tab.Home) },
+                                            topBar = { BrandTopBar(initials = null) {} },
+                                        )
+                                    }
+                                    is Route.ProviderDetails -> ProviderDetailsScreen(
+                                        viewModel = koinViewModel(key = "provider-${route.id}") { parametersOf(route.id) },
+                                        onBack = ::pop,
+                                        onServiceAdded = { push(Route.EventDetails(it)) },
+                                        onOpenConversation = { id ->
+                                            messagesConversationId = id
+                                            go(Tab.Messages)
+                                        },
+                                        onViewEvent = { push(Route.EventDetails(it)) },
+                                        onPlanEvent = { go(Tab.Home) },
+                                        onMessage = showMessage,
+                                    )
+                                    is Route.EventDetails -> EventDetailsScreen(
+                                        viewModel = koinViewModel(key = "event-${route.id}") { parametersOf(route.id) },
+                                        onBack = ::pop,
+                                        onEdit = { push(Route.EditEvent(it)) },
+                                        onOpenExplore = { go(Tab.Explore) },
+                                        onMessage = showMessage,
+                                    )
+                                    is Route.EditEvent -> PlanEventScreen(
+                                        viewModel = koinViewModel(key = "plan-${route.id}") { parametersOf(route.id) },
+                                        onCreated = {},
+                                        onSaved = ::pop,
+                                        onDeleted = { go(Tab.Events) },
+                                        onMessage = showMessage,
+                                        onBack = ::pop,
+                                    )
+                                }
                             }
-                            is Route.ProviderDetails -> ProviderDetailsScreen(
-                                viewModel = koinViewModel(key = "provider-${route.id}") { parametersOf(route.id) },
-                                onBack = ::pop,
-                                onServiceAdded = { push(Route.EventDetails(it)) },
-                                onOpenConversation = { id ->
-                                    messagesConversationId = id
-                                    go(Tab.Messages)
-                                },
-                                onViewEvent = { push(Route.EventDetails(it)) },
-                                onPlanEvent = { go(Tab.Home) },
-                                onMessage = showMessage,
-                            )
-                            is Route.EventDetails -> EventDetailsScreen(
-                                viewModel = koinViewModel(key = "event-${route.id}") { parametersOf(route.id) },
-                                onBack = ::pop,
-                                onEdit = { push(Route.EditEvent(it)) },
-                                onOpenExplore = { go(Tab.Explore) },
-                                onMessage = showMessage,
-                            )
-                            is Route.EditEvent -> PlanEventScreen(
-                                viewModel = koinViewModel(key = "plan-${route.id}") { parametersOf(route.id) },
-                                onCreated = {},
-                                onSaved = ::pop,
-                                onDeleted = { go(Tab.Events) },
-                                onMessage = showMessage,
-                                onBack = ::pop,
-                            )
                         }
-                    }
-                    BottomNavigation(tab) { selected ->
-                        if (selected == Tab.Messages) messagesConversationId = null
-                        go(selected)
+                        // Always laid out, like a native tab bar: the keyboard simply slides over it.
+                        Box(Modifier.onSizeChanged { tabBarHeight = with(density) { it.height.toDp() } }) {
+                            BottomNavigation(tab) { selected ->
+                                if (selected == Tab.Messages) messagesConversationId = null
+                                go(selected)
+                            }
+                        }
                     }
                 }
             }
@@ -175,5 +215,32 @@ fun AppContent() {
             )
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+    }
+}
+
+private const val SCREEN_MS = 320
+
+/**
+ * Opening a screen slides it in from the right over the current one, going back reverses that,
+ * and switching tabs fades with a short slide towards the tab's side of the bottom bar.
+ */
+private fun AnimatedContentTransitionScope<List<Route>>.screenTransition(): ContentTransform {
+    val from = initialState
+    val to = targetState
+    val fromTab = (from.first() as Route.Root).tab
+    val toTab = (to.first() as Route.Root).tab
+    val slide = tween<IntOffset>(SCREEN_MS, easing = FastOutSlowInEasing)
+    return when {
+        to.size == 1 && fromTab != toTab -> {
+            val direction = if (toTab.ordinal > fromTab.ordinal) 1 else -1
+            (fadeIn(tween(220, delayMillis = 80)) + slideInHorizontally(slide) { direction * it / 10 }) togetherWith
+                (fadeOut(tween(140)) + slideOutHorizontally(slide) { -direction * it / 10 })
+        }
+        to.size >= from.size ->
+            (slideInHorizontally(slide) { it } + fadeIn(tween(SCREEN_MS))) togetherWith
+                (slideOutHorizontally(slide) { -it / 4 } + fadeOut(tween(SCREEN_MS)))
+        else ->
+            ((slideInHorizontally(slide) { -it / 4 } + fadeIn(tween(SCREEN_MS))) togetherWith
+                (slideOutHorizontally(slide) { it } + fadeOut(tween(SCREEN_MS)))).apply { targetContentZIndex = -1f }
     }
 }

@@ -3,7 +3,11 @@ package com.example.planmy.presentation.events
 import com.example.planmy.domain.model.Event
 import com.example.planmy.presentation.common.UiText
 
-data class MyEventsState(val events: List<Event> = emptyList())
+data class MyEventsState(
+    val events: List<Event> = emptyList(),
+    /** The event list is still loading. */
+    val isLoading: Boolean = false,
+)
 
 data class EventDetailsState(
     val event: Event? = null,

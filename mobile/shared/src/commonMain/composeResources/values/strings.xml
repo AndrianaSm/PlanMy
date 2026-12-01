@@ -172,6 +172,8 @@
     <string name="messages_for_event">For %1$s</string>
     <string name="messages_none">No messages with %1$s yet.</string>
     <string name="messages_your_booking">YOUR BOOKING</string>
+    <string name="messages_input_hint">Write a message…</string>
+    <string name="messages_send">Send message</string>
 
     <!-- Profile -->
     <string name="profile_title">Profile</string>

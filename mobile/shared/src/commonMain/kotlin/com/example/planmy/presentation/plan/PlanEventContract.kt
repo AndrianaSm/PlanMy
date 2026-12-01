@@ -19,6 +19,8 @@ data class PlanEventState(
     val budget: String = "",
     val name: String = "",
     val isSaving: Boolean = false,
+    /** The running save is a delete (so only the Delete button shows a spinner). */
+    val isDeleting: Boolean = false,
 ) {
     val canSubmit: Boolean
         get() = !isSaving && name.isNotBlank() && location.isNotBlank() && date != null &&

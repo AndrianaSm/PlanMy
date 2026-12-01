@@ -20,6 +20,7 @@ import com.example.planmy.presentation.auth.composables.AuthForm
 import com.example.planmy.presentation.auth.composables.AuthHeader
 import com.example.planmy.presentation.auth.composables.AuthModeSwitch
 import com.example.planmy.presentation.common.UiText
+import com.example.planmy.presentation.common.composables.dismissKeyboardOnTap
 import com.example.planmy.presentation.common.composables.PmButton
 import com.example.planmy.presentation.common.preview.PreviewData
 import com.example.planmy.presentation.common.theme.PlanMyColors
@@ -46,7 +47,7 @@ fun AuthScreen(viewModel: AuthViewModel, onMessage: (UiText) -> Unit) {
 @Composable
 private fun AuthContent(state: AuthState, onEvent: (AuthEvent) -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(PlanMyColors.Cream).statusBarsPadding().imePadding()
+        Modifier.fillMaxSize().background(PlanMyColors.Cream).dismissKeyboardOnTap().statusBarsPadding().imePadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
@@ -56,6 +57,7 @@ private fun AuthContent(state: AuthState, onEvent: (AuthEvent) -> Unit) {
             text = stringResource(if (state.isSignUp) Res.string.auth_submit_signup else Res.string.auth_submit_login),
             trailingIcon = Res.drawable.ic_arrow_right,
             enabled = state.canSubmit,
+            loading = state.isLoading,
             onClick = { onEvent(AuthEvent.Submit) },
         )
         AuthModeSwitch(state.isSignUp) { onEvent(AuthEvent.ModeToggled) }

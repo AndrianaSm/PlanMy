@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.planmy.domain.model.Booking
+import com.example.planmy.domain.model.ChatMessage
 import com.example.planmy.domain.model.Conversation
 import com.example.planmy.domain.model.Event
 import com.example.planmy.domain.model.ProfileSummary
@@ -45,6 +46,11 @@ object PreviewData {
     val categories = listOf(ServiceCategory("All services", null), ServiceCategory("Catering", "CATERING"), ServiceCategory("Venue", "VENUE"))
 
     val conversation = Conversation(5, 3, event.name, 1, "The Garden Loft", null, "Your evening is confirmed ✨", "2026-11-22T10:24:00Z")
+    val messages = listOf(
+        ChatMessage("1", 5, "Your evening is confirmed ✨", fromUser = false, sentAt = "2026-11-22T10:24:00Z"),
+        ChatMessage("2", 5, "Wonderful, thank you! Can we visit the garden next week?", fromUser = true, sentAt = "2026-11-22T10:30:00Z"),
+        ChatMessage("3", 5, "Thanks for your message! We’ll get back to you as soon as possible.", fromUser = false, sentAt = "2026-11-22T10:30:02Z"),
+    )
 
     val summary = ProfileSummary(upcomingEvents = 1, bookings = 1, confirmedBookings = 1, nextEvent = event)
 }
