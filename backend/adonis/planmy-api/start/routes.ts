@@ -55,11 +55,18 @@ router
 
 
     router
-      .group(() => {
-        router.get('/', [controllers.Conversations, 'index'])
-      })
-      .prefix('conversations')
-      .use(middleware.auth())
+    .group(() => {
+      // GET /api/v1/conversations
+      router.get('/', [controllers.Conversations, 'index'])
+
+      // GET /api/v1/conversations/:id/messages
+      router.get('/:id/messages', [controllers.Messages, 'index'])
+
+      // POST /api/v1/conversations/:id/messages
+      router.post('/:id/messages', [controllers.Messages, 'store'])
+    })
+    .prefix('conversations')
+    .use(middleware.auth())
 
       
   })

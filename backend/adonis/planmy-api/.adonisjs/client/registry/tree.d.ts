@@ -35,4 +35,8 @@ export interface ApiDefinition {
   conversations: {
     index: typeof routes['conversations.index']
   }
+  messages: {
+    index: typeof routes['messages.index']
+    store: typeof routes['messages.store']
+  }
 }

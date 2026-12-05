@@ -8,6 +8,7 @@ export const controllers = {
   Bookings: () => import('#controllers/bookings_controller'),
   Conversations: () => import('#controllers/conversations_controller'),
   Events: () => import('#controllers/events_controller'),
+  Messages: () => import('#controllers/messages_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),
   Providers: () => import('#controllers/providers_controller'),

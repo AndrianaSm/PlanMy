@@ -86,6 +86,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"conversations"]],
     types: placeholder as Registry['conversations.index']['types'],
   },
+  'messages.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/conversations/:id/messages',
+    tokens: [[0,"api"],[0,"v1"],[0,"conversations"],[1,"id"],[0,"messages"]],
+    types: placeholder as Registry['messages.index']['types'],
+  },
+  'messages.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/conversations/:id/messages',
+    tokens: [[0,"api"],[0,"v1"],[0,"conversations"],[1,"id"],[0,"messages"]],
+    types: placeholder as Registry['messages.store']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }
