@@ -7,6 +7,8 @@ data class ProfileState(
     val user: User? = null,
     val summary: ProfileSummary = ProfileSummary(0, 0, 0, null),
     val isSigningOut: Boolean = false,
+    /** The events behind the summary are still loading. */
+    val isLoading: Boolean = false,
 )
 
 sealed interface ProfileEvent {

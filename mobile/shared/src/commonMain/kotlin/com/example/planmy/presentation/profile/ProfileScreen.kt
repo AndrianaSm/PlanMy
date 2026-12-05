@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.planmy.presentation.common.composables.ButtonKind
 import com.example.planmy.presentation.common.composables.PmButton
+import com.example.planmy.presentation.common.composables.SkeletonCard
 import com.example.planmy.presentation.common.composables.ScreenScaffold
 import com.example.planmy.presentation.common.composables.SectionHeading
 import com.example.planmy.presentation.common.preview.PreviewData
@@ -48,12 +49,16 @@ private fun ProfileContent(
     val next = summary.nextEvent
     ScreenScaffold(title = stringResource(Res.string.profile_title), topBar = topBar) {
         ProfileHeaderCard(state.user)
-        ProfileStats(summary)
+        if (state.isLoading) {
+            SkeletonCard(lines = 2)
+        } else {
+            ProfileStats(summary)
+        }
         if (next != null) {
             SectionHeading(stringResource(Res.string.profile_next_event), stringResource(Res.string.profile_all_events), onEvents)
             NextEventCard(next) { onEvent(next.id) }
         }
-        ProfileMenu(summary, onEvents, onLogout)
+        ProfileMenu(summary, onEvents, onLogout, isSigningOut = state.isSigningOut)
         PmButton(stringResource(Res.string.action_plan_new_event), onPlanEvent, kind = ButtonKind.Soft, trailingIcon = Res.drawable.ic_plus)
         BrandFooter()
     }

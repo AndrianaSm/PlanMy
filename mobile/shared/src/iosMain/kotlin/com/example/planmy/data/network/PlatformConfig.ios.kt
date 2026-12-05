@@ -1,4 +1,7 @@
 package com.example.planmy.data.network
 
-/** The iOS simulator shares the Mac's network, so the local Adonis server is on localhost. */
-actual val apiBaseUrl: String = "http://127.0.0.1:3333"
+/**
+ * The Mac's address on the local Wi-Fi, so a real iPhone can reach the local Adonis server
+ * (the simulator can too). It changes with the network: check it with `ipconfig getifaddr en0`.
+ */
+actual val apiBaseUrl: String = "http://192.168.205.84:3333"

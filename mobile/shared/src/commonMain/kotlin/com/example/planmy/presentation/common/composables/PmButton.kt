@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,20 +39,23 @@ fun PmButton(
     kind: ButtonKind = ButtonKind.Primary,
     trailingIcon: DrawableResource? = null,
     enabled: Boolean = true,
+    /** Shows a spinner and ignores taps while the action runs, keeping the button's colour. */
+    loading: Boolean = false,
 ) {
-    val (background, content) = when (if (enabled) kind else ButtonKind.Disabled) {
+    val (background, content) = when (if (enabled || loading) kind else ButtonKind.Disabled) {
         ButtonKind.Primary -> PlanMyColors.Navy to PlanMyColors.Paper
         ButtonKind.Soft -> PlanMyColors.SoftLavender to PlanMyColors.Lavender
         ButtonKind.Disabled -> PlanMyColors.Line to PlanMyColors.Muted
     }
     Row(
         modifier.height(52.dp).clip(RoundedCornerShape(14.dp)).background(background)
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 20.dp),
+            .clickable(enabled = enabled && !loading, onClick = onClick).padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = PlanMyType.Button.copy(color = content), maxLines = 1)
-        if (trailingIcon != null) PmIcon(trailingIcon, 16.dp, content)
+        if (loading) CircularProgressIndicator(Modifier.size(16.dp), color = content, strokeWidth = 2.dp)
+        else if (trailingIcon != null) PmIcon(trailingIcon, 16.dp, content)
     }
 }
 
@@ -60,4 +65,5 @@ private fun PmButtonPreview() = PreviewSurface {
     PmButton(stringResource(Res.string.plan_find_providers), {}, trailingIcon = Res.drawable.ic_sparkles)
     PmButton(stringResource(Res.string.action_plan_new_event), {}, kind = ButtonKind.Soft, trailingIcon = Res.drawable.ic_plus)
     PmButton(stringResource(Res.string.plan_save), {}, enabled = false)
+    PmButton(stringResource(Res.string.plan_save), {}, trailingIcon = Res.drawable.ic_sparkles, loading = true)
 }

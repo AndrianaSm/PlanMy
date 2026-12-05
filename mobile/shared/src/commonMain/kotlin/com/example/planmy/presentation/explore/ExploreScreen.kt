@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.planmy.presentation.common.composables.EmptyState
 import com.example.planmy.presentation.common.composables.InputBox
+import com.example.planmy.presentation.common.composables.LoadingList
 import com.example.planmy.presentation.common.composables.ScreenScaffold
 import com.example.planmy.presentation.common.composables.SectionHeading
 import com.example.planmy.presentation.common.preview.PreviewData
@@ -73,9 +74,11 @@ private fun ExploreContent(
         CategoryFilters(state.categories, state.selectedCategory) { onEvent(ExploreEvent.CategorySelected(it)) }
         SectionHeading(
             stringResource(Res.string.explore_recommended),
-            pluralStringResource(Res.plurals.explore_matches, state.providers.size, state.providers.size),
+            if (state.isLoading) null else pluralStringResource(Res.plurals.explore_matches, state.providers.size, state.providers.size),
         )
-        if (state.providers.isEmpty()) {
+        if (state.isLoading) {
+            LoadingList(count = 3, photoHeight = 150.dp, lines = 2)
+        } else if (state.providers.isEmpty()) {
             if (state.allProvidersCount == 0) EmptyState(stringResource(Res.string.explore_empty_title), stringResource(Res.string.explore_empty_body))
             else EmptyState(stringResource(Res.string.explore_no_matches_title), stringResource(Res.string.explore_no_matches_body))
         }
@@ -102,4 +105,10 @@ private fun ExploreContentPreview() = PlanMyTheme {
         activeEvent = PreviewData.event,
     )
     ExploreContent(state, {}, {}, {}, {})
+}
+
+@Preview
+@Composable
+private fun ExploreLoadingPreview() = PlanMyTheme {
+    ExploreContent(ExploreState(isLoading = true), {}, {}, {}, {})
 }

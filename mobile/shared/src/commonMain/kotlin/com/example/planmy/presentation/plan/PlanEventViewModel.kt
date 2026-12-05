@@ -82,15 +82,15 @@ class PlanEventViewModel(
 
     private fun delete() {
         val id = eventId ?: return
-        launchSaving {
+        launchSaving(deleting = true) {
             deleteEvent(id)
             _effects.setEffect(PlanEventEffect.Deleted)
         }
     }
 
-    private fun launchSaving(block: suspend () -> Unit) {
+    private fun launchSaving(deleting: Boolean = false, block: suspend () -> Unit) {
         if (_state.value.isSaving) return
-        _state.setState { it.copy(isSaving = true) }
+        _state.setState { it.copy(isSaving = true, isDeleting = deleting) }
         viewModelScope.launch {
             try {
                 block()
@@ -99,7 +99,7 @@ class PlanEventViewModel(
             } catch (e: Exception) {
                 _effects.setEffect(PlanEventEffect.ShowMessage(e.userMessage()))
             } finally {
-                _state.setState { it.copy(isSaving = false) }
+                _state.setState { it.copy(isSaving = false, isDeleting = false) }
             }
         }
     }

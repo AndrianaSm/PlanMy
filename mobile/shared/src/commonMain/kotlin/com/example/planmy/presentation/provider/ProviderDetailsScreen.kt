@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.planmy.presentation.common.UiText
+import com.example.planmy.presentation.common.composables.LoadingDetails
 import com.example.planmy.presentation.common.composables.Photo
 import com.example.planmy.presentation.common.composables.PhotoKind
 import com.example.planmy.presentation.common.composables.ScreenScaffold
@@ -58,7 +59,7 @@ private fun ProviderDetailsContent(
 ) {
     val provider = state.provider
     if (provider == null) {
-        ScreenScaffold(title = stringResource(Res.string.loading), onBack = onBack) {}
+        ScreenScaffold(title = stringResource(Res.string.loading), onBack = onBack) { LoadingDetails() }
         return
     }
     ScreenScaffold(title = provider.name, onBack = onBack) {

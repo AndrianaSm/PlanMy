@@ -3,6 +3,7 @@ package com.example.planmy.presentation.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.planmy.domain.usecase.ObserveCurrentUserUseCase
+import com.example.planmy.domain.usecase.ObserveEventsLoadingUseCase
 import com.example.planmy.domain.usecase.ObserveProfileSummaryUseCase
 import com.example.planmy.domain.usecase.SignOutUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,12 +16,13 @@ import kotlinx.coroutines.launch
 class ProfileViewModel(
     observeCurrentUser: ObserveCurrentUserUseCase,
     observeProfileSummary: ObserveProfileSummaryUseCase,
+    observeEventsLoading: ObserveEventsLoadingUseCase,
     private val signOut: SignOutUseCase,
 ) : ViewModel() {
     private val isSigningOut = MutableStateFlow(false)
 
-    val state: StateFlow<ProfileState> = combine(observeCurrentUser(), observeProfileSummary(), isSigningOut) { user, summary, signingOut ->
-        ProfileState(user, summary, signingOut)
+    val state: StateFlow<ProfileState> = combine(observeCurrentUser(), observeProfileSummary(), isSigningOut, observeEventsLoading()) { user, summary, signingOut, loading ->
+        ProfileState(user, summary, signingOut, isLoading = loading && summary.nextEvent == null && summary.bookings == 0)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileState())
 
     fun onEvent(event: ProfileEvent) {

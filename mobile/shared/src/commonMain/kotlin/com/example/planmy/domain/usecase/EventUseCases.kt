@@ -14,6 +14,10 @@ class ObserveEventsUseCase(private val events: EventRepository) {
     operator fun invoke(): Flow<List<Event>> = events.events.map { list -> list.sortedBy { it.localDate() } }
 }
 
+class ObserveEventsLoadingUseCase(private val events: EventRepository) {
+    operator fun invoke(): Flow<Boolean> = events.isLoading
+}
+
 class ObserveEventUseCase(private val events: EventRepository) {
     operator fun invoke(id: Long): Flow<Event?> = events.events.map { list -> list.firstOrNull { it.id == id } }
 }

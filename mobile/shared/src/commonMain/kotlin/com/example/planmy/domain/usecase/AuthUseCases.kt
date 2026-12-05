@@ -3,6 +3,7 @@ package com.example.planmy.domain.usecase
 import com.example.planmy.domain.model.User
 import com.example.planmy.domain.repository.AuthRepository
 import com.example.planmy.domain.repository.ConversationRepository
+import com.example.planmy.domain.repository.MessageRepository
 import com.example.planmy.domain.repository.EventRepository
 import com.example.planmy.domain.session.PlanningSession
 import kotlinx.coroutines.flow.StateFlow
@@ -36,11 +37,13 @@ class SignOutUseCase(private val auth: AuthRepository) {
 class ClearUserDataUseCase(
     private val events: EventRepository,
     private val conversations: ConversationRepository,
+    private val messages: MessageRepository,
     private val planning: PlanningSession,
 ) {
     operator fun invoke() {
         events.clear()
         conversations.clear()
+        messages.clear()
         planning.select(null)
     }
 }

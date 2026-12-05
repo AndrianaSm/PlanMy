@@ -12,6 +12,7 @@ import com.example.planmy.domain.repository.EventRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +23,10 @@ import kotlinx.datetime.LocalTime
 class EventRepositoryImpl(private val api: PlanMyApi) : EventRepository {
     private val _events = MutableStateFlow<List<Event>>(emptyList())
     override val events: StateFlow<List<Event>> = _events.asStateFlow()
+    private val loading = LoadingCounter()
+    override val isLoading: Flow<Boolean> = loading.isLoading
 
-    override suspend fun refresh() {
+    override suspend fun refresh() = loading.track {
         val list = api.events()
         // Bookings only come with GET /events/:id; load them so totals and thumbnails are available.
         val detailed = coroutineScope {

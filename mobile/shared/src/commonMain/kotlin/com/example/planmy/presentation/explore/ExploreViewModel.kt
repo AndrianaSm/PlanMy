@@ -6,6 +6,7 @@ import com.example.planmy.domain.model.ServiceCategory
 import com.example.planmy.domain.usecase.FilterProvidersUseCase
 import com.example.planmy.domain.usecase.GetServiceCategoriesUseCase
 import com.example.planmy.domain.usecase.ObserveActiveEventUseCase
+import com.example.planmy.domain.usecase.ObserveProvidersLoadingUseCase
 import com.example.planmy.domain.usecase.ObserveProvidersUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,13 +18,14 @@ import kotlinx.coroutines.flow.update
 class ExploreViewModel(
     observeProviders: ObserveProvidersUseCase,
     observeActiveEvent: ObserveActiveEventUseCase,
+    observeProvidersLoading: ObserveProvidersLoadingUseCase,
     private val getServiceCategories: GetServiceCategoriesUseCase,
     private val filterProviders: FilterProvidersUseCase,
 ) : ViewModel() {
     private val query = MutableStateFlow("")
     private val selectedCategory = MutableStateFlow<ServiceCategory?>(null)
 
-    val state: StateFlow<ExploreState> = combine(observeProviders(), observeActiveEvent(), query, selectedCategory) { providers, active, text, category ->
+    val state: StateFlow<ExploreState> = combine(observeProviders(), observeActiveEvent(), query, selectedCategory, observeProvidersLoading()) { providers, active, text, category, loading ->
         val categories = getServiceCategories(providers)
         val selected = categories.firstOrNull { it == category } ?: categories.first()
         ExploreState(
@@ -33,6 +35,7 @@ class ExploreViewModel(
             allProvidersCount = providers.size,
             providers = filterProviders(providers, selected, text),
             activeEvent = active,
+            isLoading = loading && providers.isEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ExploreState())
 

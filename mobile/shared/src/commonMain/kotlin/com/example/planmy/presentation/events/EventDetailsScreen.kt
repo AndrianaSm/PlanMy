@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.planmy.domain.model.bookedTotal
 import com.example.planmy.presentation.common.UiText
 import com.example.planmy.presentation.common.composables.ButtonKind
+import com.example.planmy.presentation.common.composables.LoadingDetails
 import com.example.planmy.presentation.common.composables.PmButton
 import com.example.planmy.presentation.common.composables.ScreenScaffold
 import com.example.planmy.presentation.common.composables.SectionHeading
@@ -67,7 +68,7 @@ private fun EventDetailsContent(
 ) {
     val event = state.event
     if (event == null) {
-        ScreenScaffold(stringResource(Res.string.loading), onBack) {}
+        ScreenScaffold(stringResource(Res.string.loading), onBack) { LoadingDetails() }
         return
     }
     val bookings = event.bookings

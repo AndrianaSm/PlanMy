@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.planmy.domain.model.Event
 import com.example.planmy.domain.model.Provider
+import com.example.planmy.domain.model.bookingTotal
 import com.example.planmy.domain.model.localDate
 import com.example.planmy.presentation.common.medium
 import com.example.planmy.presentation.common.moneyOrRequest
@@ -30,7 +31,7 @@ fun BookingConfirmationDialog(provider: Provider, event: Event, onConfirm: () ->
         title = { Text(stringResource(Res.string.provider_confirm_title, provider.name), style = PlanMyType.Section) },
         text = {
             Text(
-                listOfNotNull(event.name, event.localDate()?.medium(), moneyOrRequest(provider.price)).joinToString(" · "),
+                listOfNotNull(event.name, event.localDate()?.medium(), moneyOrRequest(provider.bookingTotal(event.guests))).joinToString(" · "),
                 style = PlanMyType.BodyMuted,
             )
         },

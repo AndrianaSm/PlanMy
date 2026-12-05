@@ -97,11 +97,24 @@ You need to run this again every time the emulator restarts. Then run the `andro
 
 ### 3. Run the iOS app
 
-Open [`iosApp`](./iosApp) in Xcode and run it on a simulator. The simulator shares the Mac's network, so no port forwarding is needed.
+Open [`iosApp/iosApp.xcodeproj`](./iosApp) in Xcode, pick a simulator or your iPhone as the run destination and press Run.
+
+On a **real iPhone**:
+
+1. In *Signing & Capabilities*, select your Apple ID as the team (a free account works; the app then expires after 7 days, press Run again to reinstall).
+2. Turn on *Settings → Privacy & Security → Developer Mode* on the phone, and trust the developer under *Settings → General → VPN & Device Management*.
+3. Keep the iPhone and the Mac on the same Wi-Fi, and allow PlanMy to access the local network when asked.
 
 ### Backend URL
 
-Both platforms use `http://127.0.0.1:3333`, set in `apiBaseUrl` (`shared/src/androidMain/.../PlatformConfig.android.kt` and `shared/src/iosMain/.../PlatformConfig.ios.kt`). On the Android emulator without `adb reverse`, use `http://10.0.2.2:3333` instead.
+The base URL is `apiBaseUrl` in each platform's `PlatformConfig`:
+
+| Platform | URL | Why |
+| --- | --- | --- |
+| Android (`PlatformConfig.android.kt`) | `http://127.0.0.1:3333` | forwarded to the Mac by `adb reverse`; without it use `http://10.0.2.2:3333` |
+| iOS (`PlatformConfig.ios.kt`) | `http://<Mac's Wi-Fi IP>:3333` | a real iPhone can't reach `127.0.0.1` on the Mac; the simulator works with this address too |
+
+The Mac's IP changes with the network; check it with `ipconfig getifaddr en0` and update the iOS URL. The backend must listen on all interfaces (`HOST=0.0.0.0` in its `.env`). Plain `http` to the local network is allowed by `NSAllowsLocalNetworking` in `iosApp/iosApp/Info.plist`.
 
 ## Tests
 
@@ -110,7 +123,7 @@ Both platforms use `http://127.0.0.1:3333`, set in `apiBaseUrl` (`shared/src/and
 ./gradlew :shared:iosSimulatorArm64Test    # iOS simulator
 ```
 
-The tests cover the API contract (DTO decoding against real backend responses), the API client, the domain use cases and the booking view model.
+The tests cover the API contract (DTO decoding against responses copied from the backend), the API client, the domain use cases (including booking prices), the booking view model, provider photos, the local chat and loading states.
 
 ## MVP scope
 
@@ -119,8 +132,13 @@ The app only includes what the backend supports today:
 - Sign up, log in, log out, profile
 - Create, edit and delete events
 - Browse and filter providers, view provider details
-- Book a provider for an event (with a confirmation step; no payments)
+- Book a provider for an event (with a confirmation step; no payments). Per-guest prices are multiplied by the event's guest count.
 - View conversations
+
+Two parts are **placeholders** until the backend supports them:
+
+- **Provider photos**: the backend has no real images yet, so `ProviderImages` shows a free Unsplash photo per category (a different one per provider).
+- **Chat**: the backend has no message routes, so `LocalMessageRepository` keeps messages in memory on the phone and answers with an automatic reply. Replace it with a backend repository once the routes exist; nothing else has to change.
 
 ## Debugging
 

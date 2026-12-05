@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,7 +39,7 @@ import planmy.shared.generated.resources.profile_menu_logout
 import planmy.shared.generated.resources.profile_menu_upcoming
 
 @Composable
-fun ProfileMenu(summary: ProfileSummary, onEvents: () -> Unit, onLogout: () -> Unit) {
+fun ProfileMenu(summary: ProfileSummary, onEvents: () -> Unit, onLogout: () -> Unit, isSigningOut: Boolean = false) {
     PmCard(corner = 22.dp) {
         MenuItem(
             Res.drawable.ic_calendar_heart, stringResource(Res.string.profile_menu_events),
@@ -48,14 +49,14 @@ fun ProfileMenu(summary: ProfileSummary, onEvents: () -> Unit, onLogout: () -> U
             Res.drawable.ic_clipboard_check, stringResource(Res.string.profile_menu_bookings),
             stringResource(Res.string.profile_menu_confirmed, summary.confirmedBookings), onEvents,
         )
-        MenuItem(Res.drawable.ic_arrow_left, stringResource(Res.string.profile_menu_logout), null, onLogout)
+        MenuItem(Res.drawable.ic_arrow_left, stringResource(Res.string.profile_menu_logout), null, onLogout, loading = isSigningOut)
     }
 }
 
 @Composable
-private fun MenuItem(icon: DrawableResource, title: String, detail: String?, onClick: () -> Unit) {
+private fun MenuItem(icon: DrawableResource, title: String, detail: String?, onClick: () -> Unit, loading: Boolean = false) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp),
+        Modifier.fillMaxWidth().clickable(enabled = !loading, onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -64,7 +65,8 @@ private fun MenuItem(icon: DrawableResource, title: String, detail: String?, onC
         }
         Text(title, style = PlanMyType.Body.copy(fontSize = 13.sp), modifier = Modifier.weight(1f))
         if (detail != null) Text(detail, style = PlanMyType.Meta)
-        PmIcon(Res.drawable.ic_chevron_right, 15.dp, PlanMyColors.Muted)
+        if (loading) CircularProgressIndicator(Modifier.size(15.dp), color = PlanMyColors.Muted, strokeWidth = 2.dp)
+        else PmIcon(Res.drawable.ic_chevron_right, 15.dp, PlanMyColors.Muted)
     }
 }
 
