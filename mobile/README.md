@@ -114,7 +114,7 @@ The base URL is `apiBaseUrl` in each platform's `PlatformConfig`:
 | Android (`PlatformConfig.android.kt`) | `http://127.0.0.1:3333` | forwarded to the Mac by `adb reverse`; without it use `http://10.0.2.2:3333` |
 | iOS (`PlatformConfig.ios.kt`) | `http://<Mac's Wi-Fi IP>:3333` | a real iPhone can't reach `127.0.0.1` on the Mac; the simulator works with this address too |
 
-The Mac's IP changes with the network; check it with `ipconfig getifaddr en0` and update the iOS URL. The backend must listen on all interfaces (`HOST=0.0.0.0` in its `.env`). Plain `http` to the local network is allowed by `NSAllowsLocalNetworking` in `iosApp/iosApp/Info.plist`.
+The Mac's IP changes with the network; check it with `ipconfig getifaddr en0` and replace `YOUR_MAC_IP` in `PlatformConfig.ios.kt` (locally only, don't commit your IP). The backend must listen on all interfaces (`HOST=0.0.0.0` in its `.env`). Plain `http` to the local network is allowed by `NSAllowsLocalNetworking` in `iosApp/iosApp/Info.plist`.
 
 ## Tests
 

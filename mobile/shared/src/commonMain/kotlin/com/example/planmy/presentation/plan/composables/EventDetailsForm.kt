@@ -12,9 +12,9 @@ import com.example.planmy.presentation.common.composables.Divider
 import com.example.planmy.presentation.common.composables.FieldLabel
 import com.example.planmy.presentation.common.composables.InputBox
 import com.example.planmy.presentation.common.composables.PmCard
+import com.example.planmy.presentation.common.CURRENCY
 import com.example.planmy.presentation.common.display
 import com.example.planmy.presentation.common.medium
-import com.example.planmy.presentation.common.money
 import com.example.planmy.presentation.common.preview.PreviewData
 import com.example.planmy.presentation.common.preview.PreviewSurface
 import com.example.planmy.presentation.common.theme.PlanMyColors
@@ -71,7 +71,7 @@ fun EventDetailsForm(state: PlanEventState, onEvent: (PlanEventEvent) -> Unit, o
             placeholder = stringResource(Res.string.plan_hint_budget),
             leadingIcon = Res.drawable.ic_wallet,
             keyboardType = KeyboardType.Number,
-            trailing = { state.budget.toDoubleOrNull()?.let { Text(money(it), style = PlanMyType.Meta) } },
+            trailing = { if (state.budget.isNotEmpty()) Text(CURRENCY, style = PlanMyType.Body) },
         )
         FieldLabel(stringResource(Res.string.plan_field_name))
         InputBox(

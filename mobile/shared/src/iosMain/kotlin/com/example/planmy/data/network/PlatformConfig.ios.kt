@@ -1,7 +1,16 @@
 package com.example.planmy.data.network
 
+import platform.Foundation.NSProcessInfo
+
 /**
- * The Mac's address on the local Wi-Fi, so a real iPhone can reach the local Adonis server
- * (the simulator can too). It changes with the network: check it with `ipconfig getifaddr en0`.
+ * For a real iPhone: the Mac's address on the local Wi-Fi. Put your own IP here locally
+ * (`ipconfig getifaddr en0`) and don't commit it.
  */
-actual val apiBaseUrl: String = "http://192.168.205.84:3333"
+private const val MAC_WIFI_URL = "http://YOUR_MAC_IP:3333"
+
+/** The simulator shares the Mac's network, so it always reaches the local server on localhost. */
+private const val SIMULATOR_URL = "http://127.0.0.1:3333"
+
+private val isSimulator: Boolean = NSProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != null
+
+actual val apiBaseUrl: String = if (isSimulator) SIMULATOR_URL else MAC_WIFI_URL

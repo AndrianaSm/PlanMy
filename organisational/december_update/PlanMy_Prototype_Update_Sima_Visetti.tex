@@ -1,0 +1,49 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[top=0.7in, left=0.8in, bottom=0.7in, right=0.8in]{geometry}
+\usepackage{url}
+\usepackage[singlespacing]{setspace} % one page: single spacing (the first deliverable used double)
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.2em}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
+
+\title{\vspace{-2.2em}PlanMy, prototype update\vspace{-0.6em}}
+\author{Sima Andriana, Visetti Marta}
+\date{Entrepreneurship for Computer Scientists Course - Fall Semester 2026 \vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+
+\section{Where we are}
+PlanMy now runs end to end: a native mobile app for Android and iOS talks to our own REST API, which stores its data in a PostgreSQL database hosted on Supabase. A user can sign up and log in, create an event (name, type, date, location, guests, budget), browse and filter local service providers, book a provider for one of their events and see their bookings, remaining budget and conversations. Compared to the November plan, we narrowed the MVP to what the backend fully supports: booking is a request confirmed by the backend, with no payment step, and reviews are kept for the next iteration. Two parts of the app are still placeholders: provider photos are free stock images from Unsplash, because the backend does not store real ones yet, and the chat with a provider is simulated in the app (messages stay on the phone and receive an automatic reply), because the backend has no routes for sending messages yet. The backend moved from Express.js to AdonisJS (see Section~3). The source code is available at \url{https://github.com/AndrianaSm/PlanMy}, and a short demo video of the current prototype at \url{https://github.com/AndrianaSm/PlanMy/blob/main/organisational/demo/planmy_demo.MP4}.
+
+\section{Mobile application}
+\textbf{Technology.} The app is written in Kotlin with \emph{Kotlin Multiplatform} and \emph{Compose Multiplatform}, so a single code base produces both the Android and the iOS app, including the user interface. Networking uses Ktor with kotlinx.serialization, dependency injection uses Koin, and images are loaded with Coil.
+
+\textbf{Architecture.} The shared code follows \emph{Clean Architecture} in three layers, with dependencies pointing inwards:
+\begin{itemize}
+  \item \textbf{Data}: the API client, the data transfer objects that mirror the backend's JSON exactly, and repositories that cache results and are the single source of truth for the screens.
+  \item \textbf{Domain}: plain Kotlin models, business rules (e.g.\ remaining budget, whether a provider fits an event) and one use case per user action. It does not depend on any framework.
+  \item \textbf{Presentation}: one folder per feature (auth, plan, explore, provider, events, messages, profile), following the \emph{MVI} pattern. Each screen has a \emph{contract} (an immutable state, the user's events and one-off effects such as navigation), a ViewModel that turns events into a new state, and small, reusable composables, each with a preview.
+\end{itemize}
+This separation lets us swap the backend or add a screen without touching the rest, and makes the logic testable without a phone.
+
+\textbf{Design and quality.} The screens were designed in Figma and implemented to match, with our own logo, colour palette and app icon. All user-facing text is in resource files, ready for translation. 53 automated tests check the API contract against real backend responses, the use cases and the booking flow.
+
+\section{Backend}
+\textbf{Technology.} We first started an Express.js API, then migrated it to \emph{AdonisJS}, a TypeScript framework that comes with authentication, password hashing, validation and an ORM out of the box, so we did not have to build these ourselves. The data lives in PostgreSQL, now hosted on \emph{Supabase} instead of a local database.
+
+\textbf{Structure.} The API follows the MVC structure of AdonisJS: \emph{models} for the six tables (users, events, providers, bookings, conversations, messages), \emph{controllers} that handle each request, \emph{validators} (VineJS) that reject invalid input, and \emph{transformers} that decide exactly which fields are sent to the app. All routes are versioned under \texttt{/api/v1}: sign-up, login and logout; profile; creating, listing, editing and deleting events; searching providers by category, location, number of guests and price; booking a provider for an event; and listing conversations.
+
+\textbf{Security.} Passwords are hashed (scrypt) and never stored in plain text. Login returns an access token that the app sends with every request; all user data routes require it, and a user can only see and change their own events. Only the provider catalogue is public. Database credentials stay in an environment file that is not committed.
+
+\section{Tools}
+Android Studio, Xcode, Figma, Git, Supabase.
+
+\section{Next steps (until the demo on February 10)}
+Replace the two placeholders: real messaging through the backend (sending and receiving messages, with a chat created automatically for each booking) and real provider photos stored by the backend; then testing with potential users from the VentureLab market study.
+
+\end{document}

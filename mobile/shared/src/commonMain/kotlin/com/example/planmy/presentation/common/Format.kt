@@ -35,11 +35,14 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
-/** "$1,800" — whole currency units with thousands separators. */
+/** Prices are in Swiss francs. */
+const val CURRENCY = "CHF"
+
+/** "CHF 1'800" — whole francs with the Swiss thousands separator. */
 fun money(amount: Double): String {
     val rounded = amount.roundToLong()
-    val digits = abs(rounded).toString().reversed().chunked(3).joinToString(",").reversed()
-    return (if (rounded < 0) "-$" else "$") + digits
+    val digits = abs(rounded).toString().reversed().chunked(3).joinToString("'").reversed()
+    return "$CURRENCY " + (if (rounded < 0) "-" else "") + digits
 }
 
 @Composable
@@ -104,7 +107,7 @@ fun EventStatus.label(): String = stringResource(
 /** Backend values such as "VENUE" or "CONFIRMED" shown as "Venue", "Confirmed". */
 fun String.titleCase(): String = lowercase().split(" ").joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
 
-/** "$1,800 / event", "$30 / guest" — the API sends units as PER_EVENT, PER_GUEST, PER_HOUR… */
+/** "CHF 1'800 / event", "CHF 30 / guest" — the API sends units as PER_EVENT, PER_GUEST, PER_HOUR… */
 @Composable
 fun Provider.priceLabel(): String {
     val amount = price ?: return stringResource(Res.string.price_on_request)
